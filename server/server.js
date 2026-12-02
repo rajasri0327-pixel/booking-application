@@ -7,6 +7,7 @@ const Movie = require('./models/Movie');
 const Theatre = require('./models/Theatre');
 const userRoutes = require('./routes/userRouters');
 const bookingRoutes = require('./routes/bookingRoutes');
+const fallbackMovies = require('./data/movies');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -16,7 +17,9 @@ app.use(cors({ origin: '*' })); // Allows cross-origin requests from your React 
 app.use(express.json());
 
 // Database Connection
-mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/cinebook_db')
+mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/cinebook_db', {
+  serverSelectionTimeoutMS: 5000
+})
   .then(() => console.log('Successfully Connected to MongoDB Instance'))
   .catch((err) => console.error('MongoDB Initialization Error:', err));
 
@@ -27,8 +30,11 @@ const router = express.Router();
 // GET: Fetch all seeded movie elements
 router.get('/movies', async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(200).json(fallbackMovies);
+    }
     const moviesList = await Movie.find({});
-    res.status(200).json(moviesList);
+    res.status(200).json(moviesList.length > 0 ? moviesList : fallbackMovies);
   } catch (error) {
     res.status(500).json({ error: "Failed to read movie data from database collection" });
   }
