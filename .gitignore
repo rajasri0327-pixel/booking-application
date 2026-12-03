@@ -33,3 +33,14 @@ out/
 
 # Misc
 .cache/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node modules
+node_modules/
+
+# Backup Git folders
+client-git-backup/
